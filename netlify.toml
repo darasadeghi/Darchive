@@ -6,6 +6,13 @@
   publish = "dist"
   functions = "netlify/functions"
 
+[build.environment]
+  # These VITE_* values are intentionally public — Vite inlines them into the
+  # client bundle (the Supabase anon key is designed to ship in the browser,
+  # guarded by row-level security). DISCOGS_TOKEN is NOT listed here, so it
+  # stays scanned and must never appear in the client build.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY,VITE_DISCOGS_ENDPOINT"
+
 # Serve index.html for any non-file route (client-side routing).
 [[redirects]]
   from = "/*"
