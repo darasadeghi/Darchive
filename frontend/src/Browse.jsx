@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { api } from './api'
+import { deleteRecord, updateRecord } from './db'
 import { SECTIONS, sectionLabel } from './sections'
 
 function matches(rec, q) {
@@ -94,9 +94,9 @@ function EditForm({ rec, onSave, onCancel }) {
   )
 }
 
-function RecordRow({ rec, editing, h }) {
+function RecordRow({ rec, editing, h, readOnly }) {
   const cover = rec.thumb || rec.cover_image
-  if (editing) {
+  if (editing && !readOnly) {
     return (
       <div className="row editing">
         {cover ? <img className="art" src={cover} alt="" /> : <div className="art noart">♪</div>}
@@ -114,31 +114,33 @@ function RecordRow({ rec, editing, h }) {
       <div className="cell col-year">{rec.year || '—'}</div>
       <div className="cell col-format">{rec.format || '—'}</div>
       <div className="cell col-catno">{rec.catno || '—'}</div>
-      <div className="cell-actions">
-        <StarButton rec={rec} onStar={h.star} />
-        <button className="icon-btn" title="Edit" onClick={() => h.setEditingId(rec.id)}>
-          ✎
-        </button>
-        <select
-          value={rec.section}
-          title="Move to shelf"
-          onChange={(e) => h.move(rec.id, e.target.value)}
-        >
-          {SECTIONS.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <button className="icon-btn" title="Delete" onClick={() => h.remove(rec.id)}>
-          ✕
-        </button>
-      </div>
+      {!readOnly && (
+        <div className="cell-actions">
+          <StarButton rec={rec} onStar={h.star} />
+          <button className="icon-btn" title="Edit" onClick={() => h.setEditingId(rec.id)}>
+            ✎
+          </button>
+          <select
+            value={rec.section}
+            title="Move to shelf"
+            onChange={(e) => h.move(rec.id, e.target.value)}
+          >
+            {SECTIONS.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <button className="icon-btn" title="Delete" onClick={() => h.remove(rec.id)}>
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   )
 }
 
-function RowHead() {
+function RowHead({ readOnly }) {
   return (
     <div className="rowhead">
       <div />
@@ -146,18 +148,18 @@ function RowHead() {
       <div className="col-year">Year</div>
       <div className="col-format">Format</div>
       <div className="col-catno">Catalog no.</div>
-      <div />
+      {!readOnly && <div />}
     </div>
   )
 }
 
-function Tile({ rec, h }) {
+function Tile({ rec, h, readOnly }) {
   const cover = rec.cover_image || rec.thumb
   return (
     <div className="tile">
       <div className="tile-art">
         {cover ? <img src={cover} alt="" /> : <div className="noart tilenoart">♪</div>}
-        <StarButton rec={rec} onStar={h.star} />
+        {!readOnly && <StarButton rec={rec} onStar={h.star} />}
       </div>
       <div className="tile-cap">
         <strong>{rec.title}</strong>
@@ -167,7 +169,7 @@ function Tile({ rec, h }) {
   )
 }
 
-export default function Browse({ data, reload }) {
+export default function Browse({ data, reload, readOnly = false, heading = 'My Collection' }) {
   const [filter, setFilter] = useState('')
   const [view, setView] = useState('list')
   const [editingId, setEditingId] = useState(null)
@@ -176,19 +178,19 @@ export default function Browse({ data, reload }) {
     () => ({
       setEditingId,
       move: async (id, section) => {
-        await api.updateRecord(id, { section })
+        await updateRecord(id, { section })
         reload()
       },
       remove: async (id) => {
-        await api.deleteRecord(id)
+        await deleteRecord(id)
         reload()
       },
       star: async (rec) => {
-        await api.updateRecord(rec.id, { section: rec.section === 'best' ? 'main' : 'best' })
+        await updateRecord(rec.id, { section: rec.section === 'best' ? 'main' : 'best' })
         reload()
       },
       saveEdit: async (id, changes) => {
-        await api.updateRecord(id, changes)
+        await updateRecord(id, changes)
         setEditingId(null)
         reload()
       },
@@ -212,7 +214,7 @@ export default function Browse({ data, reload }) {
   return (
     <div className="browse">
       <div className="page-head">
-        <h1>My Collection</h1>
+        <h1>{heading}</h1>
         <div className="page-actions">
           <div className="searchbox">
             <SearchIcon />
@@ -260,16 +262,22 @@ export default function Browse({ data, reload }) {
             {view === 'grid' ? (
               <div className="tiles">
                 {items.map((r) => (
-                  <Tile key={r.id} rec={r} h={h} />
+                  <Tile key={r.id} rec={r} h={h} readOnly={readOnly} />
                 ))}
               </div>
             ) : items.length > 0 ? (
-              <div className="rows">
-                <RowHead />
+              <div className={readOnly ? 'rows readonly' : 'rows'}>
+                <RowHead readOnly={readOnly} />
                 {section.key === 'main'
-                  ? renderGrouped(items, h, editingId)
+                  ? renderGrouped(items, h, editingId, readOnly)
                   : items.map((r) => (
-                      <RecordRow key={r.id} rec={r} editing={editingId === r.id} h={h} />
+                      <RecordRow
+                        key={r.id}
+                        rec={r}
+                        editing={editingId === r.id}
+                        h={h}
+                        readOnly={readOnly}
+                      />
                     ))}
               </div>
             ) : null}
@@ -281,7 +289,7 @@ export default function Browse({ data, reload }) {
 }
 
 // Main shelf (list view): insert A–Z divider headers using filing_letter.
-function renderGrouped(items, h, editingId) {
+function renderGrouped(items, h, editingId, readOnly) {
   const out = []
   let currentLetter = null
   for (const r of items) {
@@ -293,7 +301,9 @@ function renderGrouped(items, h, editingId) {
         </div>
       )
     }
-    out.push(<RecordRow key={r.id} rec={r} editing={editingId === r.id} h={h} />)
+    out.push(
+      <RecordRow key={r.id} rec={r} editing={editingId === r.id} h={h} readOnly={readOnly} />
+    )
   }
   return out
 }

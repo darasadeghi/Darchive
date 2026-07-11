@@ -1,16 +1,21 @@
-// Tiny fetch wrapper around the FastAPI backend.
-// Paths are relative; Vite proxies them to http://127.0.0.1:8000 in dev.
+// Discogs search endpoint.
+// - Local dev: defaults to `/discogs/search`, which Vite proxies to the local
+//   FastAPI backend (which holds the token) — see vite.config.js.
+// - Production: set VITE_DISCOGS_ENDPOINT=/.netlify/functions/discogs so it hits
+//   the serverless function instead. Both return the same { configured, results,
+//   error } shape.
+//
+// Records + placement now live in db.js / sorting.js (Supabase), not here.
 
-async function req(path, options) {
-  const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+const DISCOGS_ENDPOINT = import.meta.env.VITE_DISCOGS_ENDPOINT || '/discogs/search'
+
+async function req(path) {
+  const res = await fetch(path)
   if (!res.ok) {
     const detail = await res.text().catch(() => '')
     throw new Error(`${res.status} ${res.statusText}${detail ? ': ' + detail : ''}`)
   }
-  return res.status === 204 ? null : res.json()
+  return res.json()
 }
 
 const qs = (params) => {
@@ -21,21 +26,6 @@ const qs = (params) => {
 }
 
 export const api = {
-  listRecords: () => req('/records'),
-
-  addRecord: (record) =>
-    req('/records', { method: 'POST', body: JSON.stringify(record) }),
-
-  updateRecord: (id, changes) =>
-    req(`/records/${id}`, { method: 'PUT', body: JSON.stringify(changes) }),
-
-  deleteRecord: (id) => req(`/records/${id}`, { method: 'DELETE' }),
-
-  placement: ({ artist, title, section }) =>
-    req(`/records/placement?${qs({ artist, title, section })}`),
-
   searchDiscogs: ({ q, artist, title, barcode, catno, format }) =>
-    req(`/discogs/search?${qs({ q, artist, title, barcode, catno, format })}`),
-
-  health: () => req('/health'),
+    req(`${DISCOGS_ENDPOINT}?${qs({ q, artist, title, barcode, catno, format })}`),
 }

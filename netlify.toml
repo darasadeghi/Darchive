@@ -1,0 +1,13 @@
+# Netlify build + hosting config. The site is the frontend; one function proxies
+# Discogs. SPA fallback lets React Router handle /c/:slug etc.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# Serve index.html for any non-file route (client-side routing).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

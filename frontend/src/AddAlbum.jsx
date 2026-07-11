@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
+import { addRecord, deleteRecord } from './db'
+import { computePlacement } from './sorting'
 import { SECTIONS, sectionLabel } from './sections'
 
 const EMPTY = {
@@ -205,35 +207,20 @@ export default function AddAlbum({ records, onAdded }) {
     setRecord({ ...EMPTY, ...query })
   }
 
-  // Live placement: whenever artist/title/section change, ask the backend
-  // which two records this one would sit between.
+  // Live placement: whenever artist/title/section change, compute which two
+  // records this one would sit between (client-side, from the loaded shelf).
   useEffect(() => {
     if (!record.artist.trim()) {
       setPlacement(null)
       return
     }
-    let cancelled = false
-    const t = setTimeout(async () => {
-      try {
-        const p = await api.placement({
-          artist: record.artist,
-          title: record.title,
-          section: record.section,
-        })
-        if (!cancelled) setPlacement(p)
-      } catch {
-        if (!cancelled) setPlacement(null)
-      }
-    }, 250)
-    return () => {
-      cancelled = true
-      clearTimeout(t)
-    }
-  }, [record.artist, record.title, record.section])
+    const shelf = records?.[record.section] || []
+    setPlacement(computePlacement(shelf, { artist: record.artist, title: record.title }))
+  }, [record.artist, record.title, record.section, records])
 
   async function save(e) {
     e.preventDefault()
-    const created = await api.addRecord({
+    const created = await addRecord({
       artist: record.artist.trim(),
       title: record.title.trim(),
       section: record.section,
@@ -259,7 +246,7 @@ export default function AddAlbum({ records, onAdded }) {
   }
 
   async function undo(id) {
-    await api.deleteRecord(id)
+    await deleteRecord(id)
     setRecent((prev) => prev.filter((r) => r.id !== id))
     onAdded && onAdded()
   }
