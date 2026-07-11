@@ -1,81 +1,82 @@
-# Record Collection
+# Crate
 
-Sort and browse a record collection by **artist**, then **album title**, across three shelves,
-with album art and release year pulled from [Discogs](https://www.discogs.com).
+A hosted, multi-user record-collection manager. Sign in, catalog your vinyl with
+album art and details pulled from [Discogs](https://www.discogs.com), browse it
+sorted by **artist → album** across three shelves, and share a read-only public
+link (with QR code) to your collection.
 
 - **main** — the alphabetized A–Z collection
 - **best** — the Greatest Albums shelf
 - **classical** — classical music, kept on its own side
 
+## Features
+
+- **Accounts** — email/password login; each user has their own private collection.
+- **Search Discogs** by artist, album, barcode, and/or catalog number; pick a match to
+  auto-fill cover art, year, format, country, genre, and catalog number.
+- **Fast entry** — autocomplete as you type; ↑/↓/←/→ + Enter to pick a result; "Recently
+  added" strip with one-click undo; duplicate detection (by album or exact pressing).
+- **Placement helper** — shows which two records a new one belongs between.
+- **Browse** — filter, List/Grid views, A–Z dividers, per-decade stats; **★** to shelve as a
+  Greatest Album, inline edit, move, delete.
+- **Sharing** — a stable public URL (`/c/<name>`) with a privacy toggle; shareable by link or
+  **QR code**. Visitors get a read-only view, no login required.
+
 ## Sorting rules
 
 - Leading articles are ignored: *The Beatles* files under **B**.
 - Full names sort by first name: *Bob Dylan* files under **B** (Bob).
-- Within an artist, albums are alphabetized (articles ignored too).
+- Within an artist, albums are alphabetized.
 
-## Features
+## Architecture
 
-- **Search Discogs** by artist, album, barcode, and/or catalog number; pick a match to
-  auto-fill cover art, year, genre, and catalog number. Searching by catalog number is the
-  reliable way to pin down a specific pressing when covers or track lists differ.
-- **Cleaned names** — Discogs' localized-pressing annotations (e.g. `Radiohead = レディオヘッド*`)
-  are stripped down to plain `Radiohead`.
-- **Placement helper** — when adding a record, the app shows which two records it belongs
-  between so you know exactly where to shelve it.
-- **Auto-classify** — albums with a Classical genre pre-select the Classical shelf.
-- **Fast entry** — search autocompletes as you type; ↑/↓ + Enter pick a result without the
-  mouse; a "Recently added" strip offers one-click undo.
-- **Duplicate detection** — warns when an album (or exact pressing, by catalog number) is
-  already in the collection.
-- **Result disambiguation** — each Discogs result shows year, format, country, and catalog
-  number, and fuller results (with year + cover) are ranked first.
-- **Browse** — filter by artist/album/barcode/catalog no.; toggle a **List** or cover **Grid**
-  view; a stats bar shows totals per shelf and by decade. Per record: **★** to send it to
-  Greatest Albums, inline **edit**, move between shelves, or delete. The main shelf is
-  grouped A–Z with dividers.
+- **Frontend** — React + Vite (`frontend/`). Auth, data, and sorting run client-side.
+- **Auth + database** — [Supabase](https://supabase.com) (Postgres + email/password auth).
+  Row-Level Security enforces per-user isolation and public-read sharing —
+  see [`supabase/schema.sql`](supabase/schema.sql).
+- **Discogs proxy** — a Netlify serverless function ([`frontend/netlify/functions/discogs.js`](frontend/netlify/functions/discogs.js))
+  keeps the Discogs token server-side.
+- **Hosting** — Netlify (static site + function); config in [`netlify.toml`](netlify.toml).
 
-## 1. Backend (FastAPI)
+The original FastAPI backend (`backend/`) is kept only as a reference / for local Discogs
+during dev; production uses the function.
 
-```bash
-cd record_collection/backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r ../requirements.txt
+## Local development
 
-# Discogs token (free): https://www.discogs.com/settings/developers
-cp .env.example .env      # then paste your token into DISCOGS_TOKEN
+1. **Supabase**: create a project, run `supabase/schema.sql`, disable email confirmation
+   (Auth → Email) for instant signup.
+2. **Frontend env**: `cp frontend/.env.example frontend/.env` and fill:
+   ```
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
+   ```
+3. **Discogs (dev)**: the frontend defaults to `/discogs/search`, proxied to the local FastAPI
+   backend (which holds `DISCOGS_TOKEN` in `backend/.env`). Start it:
+   ```
+   cd backend && python3 -m venv .venv && source .venv/bin/activate
+   pip install -r ../requirements.txt && uvicorn main:app --reload
+   ```
+4. **Run the app**:
+   ```
+   cd frontend && npm install && npm run dev     # http://127.0.0.1:5173
+   ```
 
-uvicorn main:app --reload   # serves http://127.0.0.1:8000
+## Deploy (Netlify)
+
+Connect the repo to Netlify. Env vars:
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — build-time (client).
+- `VITE_DISCOGS_ENDPOINT=/.netlify/functions/discogs` — build-time.
+- `DISCOGS_TOKEN` — function only (server-side).
+
+## Migrating existing data
+
+To import an old `backend/records.json` into a user's account (from `frontend/`):
+```
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... IMPORT_USER_EMAIL=you@example.com \
+  node scripts/import_records.mjs
 ```
 
-Interactive API docs: http://127.0.0.1:8000/docs
+## Data model
 
-Without a token the app still runs — you just add records manually (no Discogs lookup).
-
-## 2. Frontend (React + Vite)
-
-```bash
-cd record_collection/frontend
-npm install
-npm run dev                 # serves http://127.0.0.1:5173
-```
-
-The dev server proxies `/records`, `/discogs`, and `/health` to the backend on port 8000,
-so start the backend first.
-
-## API
-
-| Method | Path                        | Purpose                                       |
-|--------|-----------------------------|-----------------------------------------------|
-| GET    | `/records`                  | All records, grouped by section & sorted      |
-| POST   | `/records`                  | Add a record                                  |
-| PUT    | `/records/{id}`             | Update a record (e.g. move sections)          |
-| DELETE | `/records/{id}`             | Remove a record                               |
-| GET    | `/records/placement`        | Prev/next neighbors for `artist,title,section`|
-| GET    | `/discogs/search`           | Search Discogs by `q,artist,title,barcode,catno`, filter by `format` |
-| GET    | `/health`                   | Status + whether a Discogs token is set       |
-
-Records carry: `artist`, `title`, `section` (`main`/`best`/`classical`), plus optional
-`year`, `cover_image`, `thumb`, `barcode`, `catno`, `format`, `country`, `discogs_id`,
-`genres`.
-
-Data is stored in `backend/records.json`.
+Records: `artist`, `title`, `section` (`main`/`best`/`classical`), plus optional `year`,
+`cover_image`, `thumb`, `barcode`, `catno`, `format`, `country`, `discogs_id`, `genres`.
