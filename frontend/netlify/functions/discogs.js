@@ -2,7 +2,7 @@
 // Keeps DISCOGS_TOKEN server-side. Returns { configured, results, error }.
 
 const SEARCH_URL = 'https://api.discogs.com/database/search'
-const DEFAULT_UA = 'Crate/0.1 +https://localhost'
+const DEFAULT_UA = 'Darchive/0.1 +https://localhost'
 
 const hasNonAscii = (s) => /[^\x00-\x7F]/.test(s)
 

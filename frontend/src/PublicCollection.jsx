@@ -12,7 +12,7 @@ function Brand() {
         <circle cx="12" cy="12" r="4.2" fill="#fff" />
         <circle cx="12" cy="12" r="1.3" fill="#191817" />
       </svg>
-      <span className="brand-name">Crate</span>
+      <span className="brand-name">Darchive</span>
     </Link>
   )
 }
@@ -52,7 +52,7 @@ export default function PublicCollection() {
           <h1>Collection not found</h1>
           <p className="hint">This collection is private or doesn’t exist.</p>
           <Link to="/" className="ghost">
-            Go to Crate
+            Go to Darchive
           </Link>
         </div>
       </div>

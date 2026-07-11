@@ -1,4 +1,4 @@
-# Crate
+# Darchive
 
 A hosted, multi-user record-collection manager. Sign in, catalog your vinyl with
 album art and details pulled from [Discogs](https://www.discogs.com), browse it

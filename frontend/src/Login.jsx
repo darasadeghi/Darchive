@@ -48,7 +48,7 @@ export default function Login() {
       <form className="auth-card" onSubmit={submit}>
         <div className="auth-brand">
           <VinylMark />
-          <span>Crate</span>
+          <span>Darchive</span>
         </div>
         <h1>{mode === 'login' ? 'Log in' : 'Create account'}</h1>
 

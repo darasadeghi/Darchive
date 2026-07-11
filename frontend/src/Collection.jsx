@@ -73,7 +73,7 @@ export default function Collection() {
       <aside className="sidebar">
         <div className="brand">
           <VinylMark />
-          <span className="brand-name">Crate</span>
+          <span className="brand-name">Darchive</span>
         </div>
         <nav className="side-nav">
           <button className={tab === 'add' ? 'active' : ''} onClick={() => setTab('add')}>
