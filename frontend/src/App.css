@@ -1,0 +1,727 @@
+/* ============ layout: sidebar + content ============ */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  flex: none;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 36px;
+  padding: 0 8px;
+}
+
+.brand-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 11px 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.side-nav button:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--text);
+}
+
+.side-nav button.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.side-footer {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 10px 12px;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 44px 52px 90px;
+  max-width: 1200px;
+}
+
+/* ============ page header ============ */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.page-head h1 {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.searchbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: var(--muted);
+}
+
+.searchbox:focus-within {
+  border-color: var(--accent-strong);
+}
+
+.searchbox input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  min-width: 180px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  flex: none;
+}
+
+.view-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-weight: 600;
+}
+
+.view-toggle button.active {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ============ panels ============ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* ============ add: search form ============ */
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search-form input {
+  flex: 1 1 150px;
+  padding: 11px 14px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.search-form input:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+}
+
+.search-form select.fmt {
+  flex: 0 0 auto;
+  padding: 11px 14px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.search-form select.fmt:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+}
+
+.search-form button[type='submit'],
+.compose-form button[type='submit'],
+.edit-actions button[type='submit'] {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.search-form button[type='submit']:hover,
+.compose-form button[type='submit']:hover,
+.edit-actions button[type='submit']:hover {
+  background: var(--accent-hover);
+}
+
+.search-form button:disabled {
+  opacity: 0.6;
+}
+
+button.ghost {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-weight: 600;
+}
+
+button.ghost:hover {
+  background: var(--panel-2);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+}
+
+.kbd-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 12px 0 0;
+}
+
+/* ============ discogs results ============ */
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.result {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--text);
+}
+
+.result:hover,
+.result.active {
+  border-color: var(--accent-strong);
+  background: #faf6fe;
+}
+
+.result img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: none;
+}
+
+.result-meta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.result-meta span,
+.result-meta small {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.noart {
+  display: grid;
+  place-items: center;
+  background: var(--panel-2);
+  color: var(--muted);
+  border-radius: 10px;
+}
+
+/* ============ compose / add form ============ */
+.compose-top {
+  display: flex;
+  gap: 18px;
+}
+
+.cover {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 14px;
+  flex: none;
+}
+
+.cover.noart {
+  font-size: 2rem;
+}
+
+.fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fields label,
+.compose-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.fields input,
+.fields select {
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.fields input:focus,
+.fields select:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+}
+
+.fields .row {
+  display: flex;
+  gap: 12px;
+}
+
+.fields .row label {
+  flex: 1;
+}
+
+.placement {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 18px 0;
+  padding: 16px;
+  background: #faf6fe;
+  border: 1px solid #ecdcfa;
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 12px;
+}
+
+.placement .letter {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  width: 40px;
+  text-align: center;
+  flex: none;
+}
+
+.placement-title {
+  margin-bottom: 4px;
+}
+
+.between {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.between em {
+  color: var(--text);
+  font-style: normal;
+  margin-right: 4px;
+}
+
+.dup-warn {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  background: #fff5e8;
+  border: 1px solid #f0d6a8;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: #7a5314;
+}
+
+.saved {
+  color: #2f7d53;
+  font-weight: 600;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.recent-list li:last-child {
+  border-bottom: none;
+}
+
+.recent-list button.ghost {
+  padding: 5px 14px;
+  flex: none;
+}
+
+/* ============ browse: stats ============ */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.count.strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ============ browse: shelves + list table ============ */
+.shelf {
+  margin-bottom: 36px;
+}
+
+.shelf h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.rows {
+  /* last column is a FIXED width (not auto) so the header's empty actions cell
+     matches the data rows' actions cell — otherwise the flexible columns drift
+     and the headers no longer line up with their values. */
+  --rowcols: 52px minmax(150px, 2.4fr) 64px minmax(110px, 1.5fr) minmax(90px, 1.3fr) 240px;
+}
+
+.rowhead {
+  display: grid;
+  grid-template-columns: var(--rowcols);
+  gap: 16px;
+  align-items: center;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--rowcols);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row:hover {
+  background: #faf9f7;
+}
+
+.row .art {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.art.noart {
+  display: grid;
+  place-items: center;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+.cell-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cell-name strong {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-name span {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9rem;
+}
+
+.cell {
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.95rem;
+}
+
+.icon-btn:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.cell-actions select {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+
+.star {
+  background: transparent;
+  border: none;
+  color: #cdcbc4;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 4px;
+}
+
+.star.on {
+  color: var(--star);
+}
+
+.star:hover {
+  color: var(--star);
+}
+
+.divider {
+  font-weight: 800;
+  color: var(--accent-strong);
+  margin: 16px 0 4px;
+  font-size: 1.05rem;
+  padding-left: 8px;
+}
+
+/* ============ inline edit ============ */
+.row.editing {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--panel-2);
+  border-radius: 12px;
+  padding: 14px;
+  border-bottom: none;
+}
+
+.edit-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edit-form input,
+.edit-form select {
+  padding: 9px 12px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.edit-row {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-row input,
+.edit-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ============ grid / covers gallery ============ */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.tile-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+}
+
+.tile-art img,
+.tile-art .tilenoart {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.tilenoart {
+  display: grid;
+  place-items: center;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 2rem;
+}
+
+.tile-art .star {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.tile-cap {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.tile-cap strong,
+.tile-cap span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.88rem;
+}
+
+.tile-cap span {
+  color: var(--muted);
+}
+
+/* ============ responsive ============ */
+@media (max-width: 960px) {
+  .sidebar {
+    width: 200px;
+    padding: 24px 14px;
+  }
+  .content {
+    padding: 28px 24px 60px;
+  }
+  .page-head h1 {
+    font-size: 2rem;
+  }
+  /* drop the wider columns; keep name + year + actions (fixed last column) */
+  .rows {
+    --rowcols: 48px minmax(120px, 2fr) 56px 110px;
+  }
+  .col-format,
+  .col-catno {
+    display: none;
+  }
+  .cell-actions select {
+    display: none;
+  }
+  .searchbox input {
+    min-width: 120px;
+  }
+}

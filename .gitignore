@@ -1,0 +1,22 @@
+# secrets — never commit (public repo)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+frontend/.env.*
+
+# local data (lives in Supabase once migrated)
+backend/records.json
+
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+
+# node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# netlify
+.netlify/
