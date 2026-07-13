@@ -25,7 +25,19 @@ const qs = (params) => {
   return new URLSearchParams(clean).toString()
 }
 
+// Per-session cache of release detail (tracklist) keyed by discogs_id, so
+// reopening a record's detail is instant and doesn't re-hit Discogs.
+const releaseCache = new Map()
+
+export async function getRelease(discogsId) {
+  if (releaseCache.has(discogsId)) return releaseCache.get(discogsId)
+  const data = await req(`${DISCOGS_ENDPOINT}?${qs({ release: discogsId })}`)
+  releaseCache.set(discogsId, data)
+  return data
+}
+
 export const api = {
   searchDiscogs: ({ q, artist, title, barcode, catno, format }) =>
     req(`${DISCOGS_ENDPOINT}?${qs({ q, artist, title, barcode, catno, format })}`),
+  getRelease,
 }

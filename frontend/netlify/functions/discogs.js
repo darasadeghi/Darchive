@@ -1,7 +1,9 @@
 // Discogs search proxy — ported from the old backend `discogs.py`.
 // Keeps DISCOGS_TOKEN server-side. Returns { configured, results, error }.
+// With ?release=<id> it fetches one release's tracklist instead of searching.
 
 const SEARCH_URL = 'https://api.discogs.com/database/search'
+const RELEASE_URL = 'https://api.discogs.com/releases'
 const DEFAULT_UA = 'Darchive/0.1 +https://localhost'
 
 const hasNonAscii = (s) => /[^\x00-\x7F]/.test(s)
@@ -56,6 +58,39 @@ function normalize(hit) {
 
 const completeness = (r) => (r.year ? 1 : 0) + (r.cover_image ? 1 : 0)
 
+// "3:45" / "1:02:03" -> seconds; blank/invalid -> 0.
+function parseDuration(d) {
+  const parts = String(d || '').trim().split(':').map((n) => parseInt(n, 10))
+  if (!parts.length || parts.some((n) => !Number.isFinite(n))) return 0
+  return parts.reduce((acc, n) => acc * 60 + n, 0)
+}
+
+// seconds -> "m:ss" or "h:mm:ss".
+function formatDuration(total) {
+  if (!total) return ''
+  const s = total % 60
+  const m = Math.floor(total / 60) % 60
+  const h = Math.floor(total / 3600)
+  const pad = (n) => String(n).padStart(2, '0')
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
+}
+
+function normalizeRelease(data) {
+  const tracklist = (data.tracklist || []).map((t) => ({
+    position: t.position || '',
+    title: t.title || '',
+    duration: t.duration || '',
+    type_: t.type_ || 'track',
+  }))
+  const total = tracklist.reduce((acc, t) => acc + parseDuration(t.duration), 0)
+  return {
+    tracklist,
+    genres: data.genres || [],
+    styles: data.styles || [],
+    total_duration: formatDuration(total),
+  }
+}
+
 exports.handler = async (event) => {
   const p = event.queryStringParameters || {}
   const json = (body) => ({
@@ -73,6 +108,31 @@ exports.handler = async (event) => {
     })
   }
 
+  const headers = {
+    Authorization: `Discogs token=${token}`,
+    'User-Agent': process.env.DISCOGS_USER_AGENT || DEFAULT_UA,
+  }
+
+  // Release-detail mode: fetch one release's tracklist by id.
+  if (p.release) {
+    let resp
+    try {
+      resp = await fetch(`${RELEASE_URL}/${encodeURIComponent(p.release)}`, { headers })
+    } catch (e) {
+      return json({ configured: true, release: null, error: `Discogs request failed: ${e}` })
+    }
+    if (resp.status === 429)
+      return json({ configured: true, release: null, error: 'Discogs rate limit hit. Retry shortly.' })
+    if (resp.status === 401)
+      return json({ configured: true, release: null, error: 'Discogs rejected the token (401).' })
+    if (resp.status === 404)
+      return json({ configured: true, release: null, error: 'Release not found on Discogs.' })
+    if (!resp.ok)
+      return json({ configured: true, release: null, error: `Discogs returned HTTP ${resp.status}.` })
+    const data = await resp.json()
+    return json({ configured: true, release: normalizeRelease(data), error: null })
+  }
+
   const params = new URLSearchParams({ type: 'release', per_page: '20' })
   let searchable = false
   if (p.q) { params.set('q', p.q); searchable = true }
@@ -86,12 +146,7 @@ exports.handler = async (event) => {
 
   let resp
   try {
-    resp = await fetch(`${SEARCH_URL}?${params.toString()}`, {
-      headers: {
-        Authorization: `Discogs token=${token}`,
-        'User-Agent': process.env.DISCOGS_USER_AGENT || DEFAULT_UA,
-      },
-    })
+    resp = await fetch(`${SEARCH_URL}?${params.toString()}`, { headers })
   } catch (e) {
     return json({ configured: true, results: [], error: `Discogs request failed: ${e}` })
   }
