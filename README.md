@@ -67,6 +67,10 @@ Connect the repo to Netlify. Env vars:
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — build-time (client).
 - `VITE_DISCOGS_ENDPOINT=/.netlify/functions/discogs` — build-time.
 - `DISCOGS_TOKEN` — function only (server-side).
+- `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` — optional, function only. From an
+  app at developer.spotify.com. With them, the record card links straight to the
+  album and its songs on Spotify; without them it links to Spotify search.
+  `SPOTIFY_MARKET` (two-letter country, default `US`) picks the catalogue.
 
 ## Migrating existing data
 

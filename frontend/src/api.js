@@ -36,8 +36,26 @@ export async function getRelease(discogsId) {
   return data
 }
 
+// Spotify lookup (album + its tracks) via the Netlify function. Cached per
+// session by artist/title so reopening a card doesn't call Spotify again.
+const SPOTIFY_ENDPOINT = import.meta.env.VITE_SPOTIFY_ENDPOINT || '/.netlify/functions/spotify'
+const spotifyCache = new Map()
+
+export function getSpotify({ artist, title, barcode }) {
+  const key = `${artist}\u0000${title}`
+  if (!spotifyCache.has(key)) {
+    const p = req(`${SPOTIFY_ENDPOINT}?${qs({ artist, title, barcode })}`).catch((e) => {
+      spotifyCache.delete(key)
+      throw e
+    })
+    spotifyCache.set(key, p)
+  }
+  return spotifyCache.get(key)
+}
+
 export const api = {
   searchDiscogs: ({ q, artist, title, barcode, catno, format }) =>
     req(`${DISCOGS_ENDPOINT}?${qs({ q, artist, title, barcode, catno, format })}`),
   getRelease,
+  getSpotify,
 }

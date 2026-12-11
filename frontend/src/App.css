@@ -1452,3 +1452,96 @@ a.ghost:hover {
     display: none;
   }
 }
+
+/* ============ record card: Spotify links ============ */
+.spotify-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.spotify-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #1db954;
+  color: #0b0b0b;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.spotify-link:hover {
+  background: #1ed760;
+}
+.spotify-link .spotify-icon {
+  font-size: 1.15rem;
+}
+/* No exact album match yet: an outlined button that opens Spotify's search. */
+.spotify-link.is-search {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+}
+.spotify-link.is-search .spotify-icon {
+  color: #1db954;
+}
+.spotify-link.is-search:hover {
+  border-color: #1db954;
+}
+
+.track {
+  grid-template-columns: 44px 1fr auto 32px;
+}
+.track-spotify {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
+  border-radius: 999px;
+  color: #1db954;
+  font-size: 1.05rem;
+  align-self: center;
+}
+.track-spotify:hover {
+  background: var(--panel-2);
+}
+/* Song not matched: a fainter icon that opens Spotify's search. */
+.track-spotify.is-search {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.track-spotify.is-search:hover {
+  opacity: 1;
+  color: #1db954;
+}
+
+/* ============ record card on phones ============ */
+@media (max-width: 720px) {
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .detail-head {
+    gap: 14px;
+  }
+  .detail-art {
+    width: 88px;
+    height: 88px;
+  }
+  .track {
+    grid-template-columns: 34px 1fr auto 32px;
+    gap: 8px;
+  }
+}
