@@ -1195,6 +1195,7 @@ a.ghost:hover {
 }
 .track-total span {
   font-variant-numeric: tabular-nums;
+}
 
 /* sub-year: shown inline under the title only when the Year column is hidden */
 .sub-year {
