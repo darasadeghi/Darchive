@@ -217,7 +217,10 @@
   opacity: 0.6;
 }
 
-button.ghost {
+button.ghost,
+a.ghost {
+  display: inline-block;
+  text-decoration: none;
   background: #fff;
   border: 1px solid var(--line-strong);
   color: var(--text);
@@ -226,7 +229,8 @@ button.ghost {
   font-weight: 600;
 }
 
-button.ghost:hover {
+button.ghost:hover,
+a.ghost:hover {
   background: var(--panel-2);
 }
 
@@ -1191,4 +1195,260 @@ button.ghost:hover {
 }
 .track-total span {
   font-variant-numeric: tabular-nums;
+
+/* sub-year: shown inline under the title only when the Year column is hidden */
+.sub-year {
+  display: none;
+}
+
+/* ============ phones ============ */
+@media (max-width: 720px) {
+  /* App shell: sidebar becomes a slim top bar + a bottom tab bar */
+  .app {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: auto;
+    height: auto;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    margin-bottom: 0;
+    padding: 0;
+  }
+  .brand-name {
+    font-size: 1.15rem;
+  }
+  .side-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    background: rgba(246, 244, 239, 0.97);
+    border-top: 1px solid var(--line);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .side-nav button {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 4px;
+    font-size: 0.72rem;
+    text-align: center;
+    min-height: 52px;
+    justify-content: center;
+  }
+  .side-nav button.active {
+    background: transparent;
+    box-shadow: none;
+    color: var(--accent-text);
+  }
+  .side-nav button.active svg {
+    color: var(--accent-strong);
+  }
+  .side-footer {
+    margin-top: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .side-user {
+    display: none;
+  }
+  .side-signout {
+    padding: 8px 0;
+  }
+  .content {
+    width: 100%;
+    max-width: none;
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* iOS zooms into any field under 16px — keep inputs at 16px on phones */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Page header: title on its own line, tools full width */
+  .page-head {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .page-head h1 {
+    font-size: 1.7rem;
+  }
+  .page-actions {
+    width: 100%;
+  }
+  .searchbox {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 14px;
+  }
+  .searchbox input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  /* Add: search form as a two-column grid with full-width actions */
+  .search-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .search-form input,
+  .search-form select.fmt {
+    min-width: 0;
+    width: 100%;
+  }
+  .search-form select.fmt {
+    grid-column: 1 / -1;
+  }
+  .search-form button[type='submit'],
+  .search-form button.ghost {
+    width: 100%;
+    padding: 12px 10px;
+  }
+  .results {
+    grid-template-columns: 1fr;
+  }
+  .result {
+    padding: 8px;
+  }
+
+  .compose-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .compose-top .fields {
+    width: 100%;
+  }
+  .cover {
+    width: 96px;
+    height: 96px;
+  }
+  .fields .row label {
+    min-width: 0;
+  }
+  .compose-form button[type='submit'] {
+    width: 100%;
+    padding: 14px;
+  }
+  .placement {
+    padding: 12px;
+    gap: 10px;
+  }
+  .placement .letter {
+    width: 28px;
+    font-size: 1.5rem;
+  }
+
+  /* Browse: compact list rows — art, name (with year), actions */
+  .rowhead {
+    display: none;
+  }
+  .rows,
+  .rows.readonly {
+    --rowcols: 44px minmax(0, 1fr) auto;
+  }
+  .row {
+    gap: 12px;
+    padding: 10px 4px;
+  }
+  .row .art {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .col-year {
+    display: none;
+  }
+  .sub-year {
+    display: inline;
+  }
+  .cell-actions {
+    gap: 0;
+  }
+  .icon-btn,
+  .star {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .divider {
+    padding-left: 4px;
+  }
+  .row.editing {
+    padding: 12px;
+  }
+  .row.editing > .art {
+    display: none;
+  }
+  .edit-row {
+    flex-wrap: wrap;
+  }
+  .edit-row input,
+  .edit-row select {
+    flex: 1 1 120px;
+  }
+  .edit-actions button {
+    flex: 1;
+  }
+
+  /* Grid view: two covers per row on a phone */
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px 12px;
+  }
+
+  /* Share */
+  .slug-edit {
+    flex-wrap: wrap;
+  }
+  .slug-edit input {
+    min-width: 0;
+  }
+  .qr img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Public view */
+  .public-bar {
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  }
+  .public-content {
+    padding: 18px 16px 48px;
+  }
+  .empty-public {
+    margin: 48px auto;
+    padding: 0 16px;
+  }
+}
+
+/* Touch screens: no keyboard-shortcut hint */
+@media (hover: none) {
+  .kbd-hint {
+    display: none;
+  }
 }

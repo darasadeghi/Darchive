@@ -110,7 +110,10 @@ function RecordRow({ rec, editing, h, readOnly }) {
       {cover ? <img className="art" src={cover} alt="" /> : <div className="art noart">♪</div>}
       <div className="cell-name">
         <strong>{rec.title}</strong>
-        <span>{rec.artist}</span>
+        <span>
+          {rec.artist}
+          {rec.year ? <span className="sub-year"> · {rec.year}</span> : null}
+        </span>
       </div>
       <div className="cell col-year">{rec.year || '—'}</div>
       <div className="cell col-format">{rec.format || '—'}</div>

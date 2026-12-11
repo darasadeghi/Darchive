@@ -91,7 +91,7 @@ function normalizeRelease(data) {
   }
 }
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const p = event.queryStringParameters || {}
   const json = (body) => ({
     statusCode: 200,
