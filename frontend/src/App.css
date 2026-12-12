@@ -1461,11 +1461,15 @@ a.ghost:hover {
   flex: none;
 }
 
+.detail-actions {
+  margin-top: 18px;
+}
+
 .spotify-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-top: 12px;
   padding: 8px 14px;
   border-radius: 999px;
   background: #1db954;
@@ -1531,6 +1535,7 @@ a.ghost:hover {
   .modal {
     max-width: none;
     max-height: 92vh;
+    max-height: 92dvh;
     border-radius: 18px 18px 0 0;
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
   }
@@ -1544,5 +1549,15 @@ a.ghost:hover {
   .track {
     grid-template-columns: 34px 1fr auto 32px;
     gap: 8px;
+  }
+  /* Full-width Spotify button under the cover and title. */
+  .detail-actions {
+    margin-top: 16px;
+  }
+  .spotify-link {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    font-size: 0.95rem;
   }
 }

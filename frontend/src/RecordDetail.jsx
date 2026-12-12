@@ -102,16 +102,6 @@ export default function RecordDetail({ rec, onClose }) {
             <h2>{rec.title}</h2>
             <p className="detail-artist">{rec.artist}</p>
             {meta && <p className="detail-sub">{meta}</p>}
-            <a
-              className={`spotify-link${album ? '' : ' is-search'}`}
-              href={albumUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={album ? `${album.name} on Spotify` : 'Search Spotify for this album'}
-            >
-              <SpotifyIcon />
-              {album ? 'Open in Spotify' : 'Find on Spotify'}
-            </a>
             {tags.length > 0 && (
               <div className="genre-chips">
                 {tags.map((g) => (
@@ -122,6 +112,19 @@ export default function RecordDetail({ rec, onClose }) {
               </div>
             )}
           </div>
+        </div>
+
+        <div className="detail-actions">
+          <a
+            className={`spotify-link${album ? '' : ' is-search'}`}
+            href={albumUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={album ? `${album.name} on Spotify` : 'Search Spotify for this album'}
+          >
+            <SpotifyIcon />
+            {album ? 'Open in Spotify' : 'Find on Spotify'}
+          </a>
         </div>
 
         <div className="detail-tracks">
