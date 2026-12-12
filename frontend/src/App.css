@@ -1032,6 +1032,171 @@ a.ghost:hover {
   }
 }
 
+/* ============ record detail modal ============ */
+.row.clickable,
+.tile.clickable {
+  cursor: pointer;
+}
+.tile.clickable:hover .tile-art img,
+.tile.clickable:hover .tile-art .tilenoart {
+  filter: brightness(0.97);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 24, 23, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.modal {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 26px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(25, 24, 23, 0.22);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-close:hover {
+  color: var(--text);
+  border-color: var(--accent-strong);
+}
+
+.detail-head {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding-right: 34px;
+}
+
+.detail-art {
+  width: 108px;
+  height: 108px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.detail-art.noart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 2rem;
+}
+
+.detail-meta {
+  min-width: 0;
+}
+.detail-meta h2 {
+  margin: 0 0 2px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.detail-artist {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+.detail-sub {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.genre-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.genre-chip {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.detail-tracks {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.tracklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.track {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.track:last-child {
+  border-bottom: none;
+}
+.track-pos {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.track-title {
+  min-width: 0;
+}
+.track-dur {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.track-heading {
+  margin-top: 10px;
+  padding: 4px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+}
+.track-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.track-total span {
+  font-variant-numeric: tabular-nums;
+}
+
 /* sub-year: shown inline under the title only when the Year column is hidden */
 .sub-year {
   display: none;
@@ -1286,5 +1451,113 @@ a.ghost:hover {
 @media (hover: none) {
   .kbd-hint {
     display: none;
+  }
+}
+
+/* ============ record card: Spotify links ============ */
+.spotify-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.detail-actions {
+  margin-top: 18px;
+}
+
+.spotify-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #1db954;
+  color: #0b0b0b;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.spotify-link:hover {
+  background: #1ed760;
+}
+.spotify-link .spotify-icon {
+  font-size: 1.15rem;
+}
+/* No exact album match yet: an outlined button that opens Spotify's search. */
+.spotify-link.is-search {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+}
+.spotify-link.is-search .spotify-icon {
+  color: #1db954;
+}
+.spotify-link.is-search:hover {
+  border-color: #1db954;
+}
+
+.track {
+  grid-template-columns: 44px 1fr auto 32px;
+}
+.track-spotify {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
+  border-radius: 999px;
+  color: #1db954;
+  font-size: 1.05rem;
+  align-self: center;
+}
+.track-spotify:hover {
+  background: var(--panel-2);
+}
+/* Song not matched: a fainter icon that opens Spotify's search. */
+.track-spotify.is-search {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.track-spotify.is-search:hover {
+  opacity: 1;
+  color: #1db954;
+}
+
+/* ============ record card on phones ============ */
+@media (max-width: 720px) {
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .detail-head {
+    gap: 14px;
+  }
+  .detail-art {
+    width: 88px;
+    height: 88px;
+  }
+  .track {
+    grid-template-columns: 34px 1fr auto 32px;
+    gap: 8px;
+  }
+  /* Full-width Spotify button under the cover and title. */
+  .detail-actions {
+    margin-top: 16px;
+  }
+  .spotify-link {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    font-size: 0.95rem;
   }
 }

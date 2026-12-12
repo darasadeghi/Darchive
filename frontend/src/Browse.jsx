@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { deleteRecord, updateRecord } from './db'
 import { SECTIONS, sectionLabel } from './sections'
+import RecordDetail from './RecordDetail'
 
 function matches(rec, q) {
   if (!q) return true
@@ -105,7 +106,7 @@ function RecordRow({ rec, editing, h, readOnly }) {
     )
   }
   return (
-    <div className="row">
+    <div className="row clickable" onClick={() => h.open(rec)}>
       {cover ? <img className="art" src={cover} alt="" /> : <div className="art noart">♪</div>}
       <div className="cell-name">
         <strong>{rec.title}</strong>
@@ -118,7 +119,7 @@ function RecordRow({ rec, editing, h, readOnly }) {
       <div className="cell col-format">{rec.format || '—'}</div>
       <div className="cell col-catno">{rec.catno || '—'}</div>
       {!readOnly && (
-        <div className="cell-actions">
+        <div className="cell-actions" onClick={(e) => e.stopPropagation()}>
           <StarButton rec={rec} onStar={h.star} />
           <button className="icon-btn" title="Edit" onClick={() => h.setEditingId(rec.id)}>
             ✎
@@ -159,10 +160,14 @@ function RowHead({ readOnly }) {
 function Tile({ rec, h, readOnly }) {
   const cover = rec.cover_image || rec.thumb
   return (
-    <div className="tile">
+    <div className="tile clickable" onClick={() => h.open(rec)}>
       <div className="tile-art">
         {cover ? <img src={cover} alt="" /> : <div className="noart tilenoart">♪</div>}
-        {!readOnly && <StarButton rec={rec} onStar={h.star} />}
+        {!readOnly && (
+          <span onClick={(e) => e.stopPropagation()}>
+            <StarButton rec={rec} onStar={h.star} />
+          </span>
+        )}
       </div>
       <div className="tile-cap">
         <strong>{rec.title}</strong>
@@ -176,10 +181,12 @@ export default function Browse({ data, reload, readOnly = false, heading = 'My C
   const [filter, setFilter] = useState('')
   const [view, setView] = useState('list')
   const [editingId, setEditingId] = useState(null)
+  const [detailRec, setDetailRec] = useState(null)
 
   const h = useMemo(
     () => ({
       setEditingId,
+      open: setDetailRec,
       move: async (id, section) => {
         await updateRecord(id, { section })
         reload()
@@ -287,6 +294,8 @@ export default function Browse({ data, reload, readOnly = false, heading = 'My C
           </section>
         )
       })}
+
+      {detailRec && <RecordDetail rec={detailRec} onClose={() => setDetailRec(null)} />}
     </div>
   )
 }
